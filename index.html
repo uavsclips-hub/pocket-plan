@@ -7,13 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pocket Plan">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: https://images.openbeautyfacts.org https://images.openfoodfacts.org https://images.openproductsfacts.org; connect-src 'self' https://world.openbeautyfacts.org https://world.openfoodfacts.org https://world.openproductsfacts.org https://api.ods.od.nih.gov https://images.openbeautyfacts.org https://images.openfoodfacts.org https://images.openproductsfacts.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Pocket Plan</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <script defer src="ledger.js"></script>
+<script defer src="products.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
 <header><h1><img src="icon-180.png" width="38" height="38" alt="">Pocket Plan</h1><button id="backup">Backups</button></header>
 <noscript>Enable JavaScript to use Pocket Plan.</noscript>
 <p id="warning" role="alert" hidden></p>
+<a id="dueLink" href="#restock" hidden></a>
 <nav aria-label="Month"><button id="prev" aria-label="Previous month">‹</button><h2 id="month" aria-live="polite"></h2><button id="next" aria-label="Next month">›</button></nav>
 <div class="grid">
 <section class="net"><h3>Monthly balance</h3><strong id="net"></strong>
@@ -30,7 +32,13 @@
 </div>
 <section class="activity"><div class="line"><h2>Transactions</h2><button class="primary" id="add">+ Add entry</button></div>
 <ul id="list"></ul><div id="empty"><div aria-hidden="true">＋</div><h3>No entries this month</h3><p>Add income or an expense to get started.</p></div></section>
-<footer>Stored only on this device. Clearing browser data can erase your records. Export a backup regularly.<br><span id="offline"></span></footer>
+<section class="activity" id="restock">
+<div class="line"><h2>Restock list</h2><button id="addProduct" class="primary">+ Product</button></div>
+<p id="dueCount" role="status"></p>
+<small>All months · Reminders appear here when you open the app. No background alerts or live prices.</small>
+<ul id="products"></ul>
+</section>
+<footer>Records stay on this device unless exported. Clearing browser data can erase them. Export a backup regularly.<br><span id="offline"></span></footer>
 <p role="status" id="status"></p>
 </main>
 <dialog id="box" aria-labelledby="title">
@@ -44,11 +52,50 @@
 </div>
 <label id="money">Amount (USD)<input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="error"></label>
 <div id="files" hidden>
-<p>Backups include all months and notes in plain text. Keep them private. Import replaces all current records after confirmation.</p>
+<p>Backups include all months, notes and products in plain text. Keep them private. Import replaces records after confirmation. Older backups keep your product list.</p>
 <button id="download" type="button">Export JSON</button>
 <label>Import JSON<input type="file" id="file" accept=".json,application/json"></label>
 </div>
 <p role="alert" id="error"></p>
 <div class="line"><button id="remove" type="button">Delete</button><button id="save" class="primary">Save</button></div>
 </form></dialog>
+<dialog id="productBox" aria-labelledby="productTitle">
+<div class="line"><h2 id="productTitle">Add product</h2><button type="button" id="exitProduct" aria-label="Close product">×</button></div>
+<div id="finder">
+<form id="searchForm">
+<label>Catalog<select id="provider">
+<option value="beauty">Open Beauty Facts · personal care</option>
+<option value="food">Open Food Facts · food &amp; supplements</option>
+<option value="nih">NIH DSLD · US supplement labels</option>
+<option value="general">Open Products Facts · household &amp; more</option>
+</select></label>
+<label><span id="queryLabel">Brand and product name or barcode</span><input type="search" id="query" maxlength="100" autocomplete="off" required></label>
+<small id="catalogHint"></small>
+<small>Search shares the query, IP and browser information with the selected catalog and may request images. No ledger is sent. Check size and variant.</small>
+<button id="search">Search catalog</button>
+</form>
+<p id="resultInfo" role="status"></p><ul id="results"></ul>
+<button id="custom">Enter a custom product instead</button>
+</div>
+<form id="schedule" hidden>
+<div id="preview"></div><p id="identity"></p>
+<button type="button" id="loadPhoto">Look up photo by barcode</button>
+<small id="photoInfo" role="status"></small>
+<label>Product, variant and size<input id="productName" maxlength="240" required></label>
+<label>Next purchase<input id="due" type="date" min="0001-01-01" max="9999-12-31" required></label>
+<label>Repeat<select id="interval"><option value="1">Monthly</option><option value="2">Every other month</option></select></label>
+<div class="line"><button type="button" id="backSearch">Back to search</button><button class="primary">Save product</button></div>
+<div id="productActions">
+<h3>Check US stores</h3>
+<small>Live prices unavailable. These external searches send the saved name to the store you choose. Verify the exact pack, availability, shipping and tax.</small>
+<div class="stores"><a id="amazon" target="_blank" rel="noopener noreferrer">Search Amazon ↗</a><a id="walmart" target="_blank" rel="noopener noreferrer">Search Walmart ↗</a></div>
+<button type="button" id="bought">Bought today</button>
+<small>Reschedules from today using the saved interval. Record any expense separately.</small>
+<button type="button" id="calendar">Export next date (.ics)</button>
+<small>One event for the saved date at 9 am local time. Import and verify alerts in Calendar. Product names may sync through your calendar.</small>
+<button type="button" id="deleteProduct">Delete product</button>
+</div>
+</form>
+<p id="productError" role="alert"></p>
+</dialog>
 </body></html>

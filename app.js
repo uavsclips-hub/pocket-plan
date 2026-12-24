@@ -18,9 +18,10 @@ try {
   if (raw!==null) book=validate(JSON.parse(raw));
 } catch {
   warn("Saved data could not be read. Changes are blocked to protect it. Check browser storage before continuing.");
-  for (const id of ["budget","add","backup"]) $(id).disabled=true;
+  for (const id of ["budget","add","backup","addProduct"]) $(id).disabled=true;
 }
 function render() {
+  renderProducts();
   const s=summary(book,month);
   $("month").textContent=format(month+"-01",{year:"numeric",month:"long"});
   $("prev").disabled=month==="0001-01";
@@ -93,10 +94,11 @@ function commit(next,destination=month,message="Saved") {
     localStorage.setItem(key,value);
     raw=value;
   } catch(err) {
-    $("error").textContent=err.name==="Error"?err.message:"Could not save. Check device space and browser storage.";
+    $($("productBox").open?"productError":"error").textContent=err.name==="Error"?err.message:"Could not save. Check device space and browser storage.";
     return;
   }
   book=next; month=destination;
+  $("productBox").close();
   $("box").close();
   render();
   $("status").textContent=message;
@@ -145,9 +147,10 @@ $("file").onchange=async event=>{
   $("error").textContent="";
   try {
     if(file.size>20000000) throw Error();
-    const next=validate(JSON.parse(await file.text()));
+    const payload=JSON.parse(await file.text());
+    const next=restoreBook(payload,book);
     if(!$("box").open || mode!=="files" || event.target.files[0]!==file) return;
-    if(confirm("Replace all current data with "+next.entries.length+" entries and "+Object.keys(next.budgets).length+" budgets?")) {
+    if(confirm("Replace transactions and budgets with "+next.entries.length+" entries and "+Object.keys(next.budgets).length+" budgets? "+(payload.version===1?"Older backup — existing products will be kept.":"This will also replace products with "+next.products.length+" saved products."))) {
       commit(next,month,"Backup restored");
     }
   } catch { $("error").textContent="Invalid or oversized backup. Nothing was changed."; }
