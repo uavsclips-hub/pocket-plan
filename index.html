@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket Plan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pocket Plan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="ledger.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><h1><img src="icon-180.png" width="38" height="38" alt="">Pocket Plan</h1><button id="backup">Backups</button></header>
+<noscript>Enable JavaScript to use Pocket Plan.</noscript>
+<p id="warning" role="alert" hidden></p>
+<nav aria-label="Month"><button id="prev" aria-label="Previous month">‹</button><h2 id="month" aria-live="polite"></h2><button id="next" aria-label="Next month">›</button></nav>
+<div class="grid">
+<section class="net"><h3>Monthly balance</h3><strong id="net"></strong>
+<div class="pair"><div><span>↙ Income</span><b id="earned"></b></div><div><span>↗ Expenses</span><b id="spent"></b></div></div></section>
+<section class="plan"><div class="line"><h3>Spending budget</h3><button id="budget">Set budget</button></div>
+<strong id="left"></strong><progress id="meter" aria-label="Budget used" value="0" max="1"></progress><div id="usage"></div></section>
+</div>
+<section class="activity"><div class="line"><h2>Transactions</h2><button class="primary" id="add">+ Add entry</button></div>
+<ul id="list"></ul><div id="empty"><div aria-hidden="true">＋</div><h3>No entries this month</h3><p>Add income or an expense to get started.</p></div></section>
+<footer>Stored only on this device. Clearing browser data can erase your records. Export a backup regularly.<br><span id="offline"></span></footer>
+<p role="status" id="status"></p>
+</main>
+<dialog id="box" aria-labelledby="title">
+<form id="form" novalidate>
+<div class="line"><h2 id="title"></h2><button type="button" id="close" aria-label="Close">×</button></div>
+<div id="details">
+<fieldset><legend>Entry type</legend><label><input type="radio" name="kind" value="expense" checked> Expense</label><label><input type="radio" name="kind" value="income"> Income</label></fieldset>
+<label>Category<select id="category"></select></label>
+<label>Date<input type="date" id="date" min="0001-01-01" max="9999-12-31"></label>
+<label>Note (optional)<input id="note" maxlength="100" autocomplete="off" placeholder="What was it for?"></label>
+</div>
+<label id="money">Amount (USD)<input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="error"></label>
+<div id="files" hidden>
+<p>Backups include all months and notes in plain text. Keep them private. Import replaces all current records after confirmation.</p>
+<button id="download" type="button">Export JSON</button>
+<label>Import JSON<input type="file" id="file" accept=".json,application/json"></label>
+</div>
+<p role="alert" id="error"></p>
+<div class="line"><button id="remove" type="button">Delete</button><button id="save" class="primary">Save</button></div>
+</form></dialog>
+</body></html>
